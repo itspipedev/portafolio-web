@@ -1,0 +1,224 @@
+---
+import { ui } from "../i18n/ui";
+import type { Lang } from "../store/langStore";
+import LanguageToggle from "./LanguageToggle.astro";
+import ThemeToggle from "./ThemeToggle.astro";
+
+interface Props {
+    lang: Lang;
+}
+
+const { lang } = Astro.props;
+const navItems = ui[lang].nav;
+---
+
+<header
+    class="fixed top-0 left-0 w-full flex justify-between items-center z-50 pt-4 px-4 pointer-events-none"
+>
+    <!-- 1. MOBILE LEFT: Hamburger (Unchanged) -->
+    <div class="pointer-events-auto md:hidden">
+        <button
+            id="mobile-menu-btn"
+            class="p-2 rounded-full text-[var(--color-text)] transition-all duration-300 bg-[var(--color-surface)] shadow-lg shadow-[var(--color-bg)]/20 ring-1 ring-[var(--color-border)] backdrop-blur-md"
+            aria-label="Menu"
+        >
+            <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                class="lucide lucide-menu"
+                ><line x1="4" x2="20" y1="12" y2="12"></line><line
+                    x1="4"
+                    x2="20"
+                    y1="6"
+                    y2="6"></line><line x1="4" x2="20" y1="18" y2="18"
+                ></line></svg
+            >
+        </button>
+    </div>
+
+    <!-- 2. DESKTOP LEFT: Theme Toggle (New Position) -->
+    <div class="hidden md:block pointer-events-auto absolute left-6 top-6 z-50">
+        <ThemeToggle id="theme-toggle-desktop" />
+    </div>
+
+    <!-- 3. DESKTOP CENTER: Navigation (Centered) -->
+    <nav
+        id="desktop-nav"
+        class="hidden md:flex px-6 text-sm font-medium rounded-full text-[var(--color-text)] transition-all duration-300 pointer-events-auto whitespace-nowrap absolute left-1/2 -translate-x-1/2 top-4 z-50 items-center justify-center gap-1"
+    >
+        {
+            navItems.map((link) => (
+                <a
+                    href={link.url}
+                    class="relative block px-4 py-2 transition hover:text-accent nav-link text-center"
+                    aria-label={link.name}
+                >
+                    {link.name}
+                </a>
+            ))
+        }
+    </nav>
+
+    <!-- 4. DESKTOP RIGHT: Language Toggle (New Position) -->
+    <div
+        class="hidden md:block pointer-events-auto absolute right-6 top-6 z-50"
+    >
+        <LanguageToggle currentLang={lang} mode="desktop" />
+    </div>
+
+    <!-- 5. MOBILE RIGHT: Grouped Toggles (Unchanged Concept) -->
+    <div
+        class="flex items-center gap-3 pointer-events-auto md:hidden relative z-50"
+    >
+        <LanguageToggle currentLang={lang} mode="mobile" />
+        <ThemeToggle id="theme-toggle-mobile" />
+    </div>
+
+    <!-- Mobile Menu Overlay -->
+    <div
+        id="mobile-menu-overlay"
+        class="fixed inset-0 bg-black/95 backdrop-blur-xl z-[60] transform translate-x-full transition-transform duration-300 flex flex-col items-center justify-center pointer-events-auto md:hidden top-0 left-0"
+    >
+        <button
+            id="close-menu-btn"
+            class="absolute top-8 left-1/2 transform -translate-x-1/2 p-4 rounded-full bg-white/5 border border-white/10 hover:bg-white/20 text-white transition-all duration-300 z-[70] backdrop-blur-md shadow-2xl group"
+            aria-label="Close Menu"
+        >
+            <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="28"
+                height="28"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                class="transition-transform duration-300 group-hover:rotate-90"
+                ><path d="M18 6 L6 18"></path><path d="M6 6 L18 18"></path></svg
+            >
+        </button>
+
+        <nav class="flex flex-col items-center gap-8">
+            {
+                navItems.map((link) => (
+                    <a
+                        href={link.url}
+                        class="text-2xl font-bold text-white hover:text-accent transition-colors mobile-nav-link"
+                    >
+                        {link.name}
+                    </a>
+                ))
+            }
+        </nav>
+    </div>
+</header>
+
+<script>
+    let cleanupFn: (() => void) | null = null;
+
+    document.addEventListener("astro:page-load", () => {
+        if (cleanupFn) cleanupFn();
+
+        const desktopNav = document.getElementById("desktop-nav");
+        const mobileBtn = document.getElementById("mobile-menu-btn");
+        const closeBtn = document.getElementById("close-menu-btn");
+        const overlay = document.getElementById("mobile-menu-overlay");
+        const mobileLinks = document.querySelectorAll(".mobile-nav-link");
+        const sections = document.querySelectorAll("section");
+        const navItems = document.querySelectorAll(".nav-link");
+
+        // Toggle Mobile Menu
+        const toggleMenu = () => {
+            const isClosed = overlay?.classList.contains("translate-x-full");
+            if (isClosed) {
+                overlay?.classList.remove("translate-x-full");
+                document.body.style.overflow = "hidden"; // Lock scroll
+            } else {
+                overlay?.classList.add("translate-x-full");
+                document.body.style.overflow = ""; // Unlock scroll
+            }
+        };
+
+        mobileBtn?.addEventListener("click", toggleMenu);
+        closeBtn?.addEventListener("click", toggleMenu);
+        const linkToggle = () => toggleMenu();
+        mobileLinks.forEach((link) =>
+            link.addEventListener("click", linkToggle),
+        );
+
+        // Scroll effect for Navbar (Desktop & Mobile Button)
+        const handleScroll = () => {
+            const classes = [
+                "bg-[var(--color-surface)]",
+                "shadow-lg",
+                "shadow-[var(--color-bg)]/20",
+                "ring-1",
+                "ring-[var(--color-border)]",
+                "backdrop-blur-md",
+            ];
+
+            if (window.scrollY > 50) {
+                desktopNav?.classList.add(...classes, "py-1");
+                mobileBtn?.classList.add(...classes);
+            } else {
+                desktopNav?.classList.remove(...classes, "py-1");
+                mobileBtn?.classList.remove(...classes);
+            }
+        };
+
+        window.addEventListener("scroll", handleScroll);
+        // Init state
+        handleScroll();
+
+        // Active link highlighting
+        const callback = (entries: any[]) => {
+            entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                    navItems.forEach((item) => {
+                        const href = item.getAttribute("href");
+                        if (href && href.substring(1) === entry.target.id) {
+                            item.classList.add("text-accent");
+                        } else {
+                            item.classList.remove("text-accent");
+                        }
+                    });
+                }
+            });
+        };
+
+        const observer = new IntersectionObserver(callback, {
+            root: null,
+            rootMargin: "0px",
+            threshold: 0.3,
+        });
+
+        sections.forEach((section) => {
+            observer.observe(section);
+        });
+
+        // Assign Cleanup
+        cleanupFn = () => {
+            window.removeEventListener("scroll", handleScroll);
+            observer.disconnect();
+            mobileBtn?.removeEventListener("click", toggleMenu);
+            closeBtn?.removeEventListener("click", toggleMenu);
+            mobileLinks.forEach((link) =>
+                link.removeEventListener("click", linkToggle),
+            );
+        };
+    });
+</script>
+
+<style>
+    .nav-link.text-accent {
+        color: var(--color-accent);
+    }
+</style>

@@ -1,0 +1,86 @@
+---
+import { ui } from "../i18n/ui";
+import type { Lang } from "../store/langStore";
+
+interface Props {
+    lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = ui[lang].skills;
+---
+
+<section
+    id="skills"
+    class="py-20 md:py-32 relative bg-[var(--color-bg)] overflow-hidden border-t border-[var(--color-border)]"
+>
+    <div class="container mx-auto max-w-7xl relative z-10">
+        <!-- Title -->
+        <div class="text-center mb-20 section-title">
+            <span
+                class="text-emerald-400 text-sm font-mono tracking-widest uppercase mb-2 block"
+            >
+                {t.label}
+            </span>
+            <h2
+                class="text-4xl md:text-5xl font-black text-[var(--color-text)]"
+            >
+                {t.title}
+            </h2>
+        </div>
+
+        <!-- 3D Canvas (Immersive Height) -->
+        <div class="relative w-full">
+            <canvas
+                id="skills-canvas"
+                class="w-full h-[700px] md:h-[85vh] rounded-2xl"
+                data-selected={t.selected}
+                data-system={t.systemOnline}
+                data-waiting={t.waiting}></canvas>
+            <div
+                id="skills-loading"
+                class="absolute inset-0 flex items-center justify-center bg-gray-900/50 rounded-2xl"
+            >
+                <div class="text-center">
+                    <div
+                        class="animate-spin rounded-full h-16 w-16 border-t-2 border-b-2 border-blue-500 mx-auto mb-4"
+                    >
+                    </div>
+                    <p class="text-gray-400">{t.loading}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script>
+    document.addEventListener("astro:page-load", () => {
+        const canvas = document.getElementById("skills-canvas");
+
+        if (canvas) {
+            const observer = new IntersectionObserver(
+                (entries) => {
+                    if (entries[0].isIntersecting) {
+                        observer.disconnect();
+
+                        import("../scripts/skills3dLogic").then(
+                            ({ startSkills3D }) => {
+                                const cleanup = startSkills3D("skills-canvas");
+
+                                document.addEventListener(
+                                    "astro:before-preparation",
+                                    () => {
+                                        if (cleanup) cleanup();
+                                    },
+                                    { once: true },
+                                );
+                            },
+                        );
+                    }
+                },
+                { rootMargin: "200px" },
+            );
+            observer.observe(canvas);
+        }
+    });
+</script>

@@ -1,0 +1,451 @@
+---
+import { ui } from '../i18n/ui';
+import type { Lang } from '../store/langStore';
+import { getUiIcon } from './UiIcons';
+
+interface Props {
+    lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = ui[lang].projects;
+---
+
+<section id="projects" class="projects-section">
+    <div class="projects-wrapper">
+        <!-- Title Fixed -->
+        <div class="section-header">
+            <span class="text-emerald-400 text-sm font-mono tracking-widest uppercase block mb-2">{t.label}</span>
+            <h2 class="section-title">{t.title}</h2>
+        </div>
+
+        <!-- Horizontal Track -->
+        <div class="projects-track">
+            {t.list.map((project, index) => (
+                <div class="project-panel">
+                    <div class="panel-content">
+                        <!-- Number Bg -->
+                        <div class="big-number">0{index + 1}</div>
+                        
+                        <!-- Content Grid -->
+                        <div class="content-grid">
+                            <!-- Image -->
+                            <div class="image-col group">
+                                <div class="image-card">
+                                    <div class={`img-gradient ${index % 2 === 0 ? 'bg-emerald' : 'bg-indigo'}`}></div>
+                                    <div class="img-content">
+                                        <span class="img-text">{project.title}</span>
+                                    </div>
+                                    <a href={project.links.demo || project.links.repo} target="_blank" class="view-btn">
+                                        {t.viewCase}
+                                    </a>
+                                </div>
+                            </div>
+
+                            <!-- Text -->
+                            <div class="text-col">
+                                <div class="meta">
+                                    <span class="meta-num">0{index + 1}</span>
+                                    <span class="meta-line"></span>
+                                    <span class="meta-label">Featured Project</span>
+                                </div>
+                                
+                                <h3 class="proj-title">{project.title}</h3>
+                                <p class="proj-subtitle">{project.subtitle}</p>
+                                
+                                <div class="proj-desc">
+                                    <p>{project.description}</p>
+                                </div>
+
+                                <div class="tags">
+                                    {project.tags.map(tag => (
+                                        <span class="tag">{tag}</span>
+                                    ))}
+                                </div>
+
+                                <div class="links">
+                                    {project.links.repo && (
+                                        <a href={project.links.repo} target="_blank" class="icon-link" aria-label="GitHub">
+                                            <div class="icon" set:html={getUiIcon('Github')}></div>
+                                        </a>
+                                    )}
+                                    {project.links.demo && (
+                                        <a href={project.links.demo} target="_blank" class="icon-link" aria-label="Demo">
+                                            <div class="icon" set:html={getUiIcon('Globe')}></div>
+                                        </a>
+                                    )}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            ))}
+        </div>
+    </div>
+</section>
+
+<script>
+    import { gsap } from "gsap";
+    import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+    gsap.registerPlugin(ScrollTrigger);
+
+    function initScroll() {
+        // Cleanup first
+        ScrollTrigger.getAll().forEach(t => t.kill(true));
+        const spacers = document.querySelectorAll('.pin-spacer');
+        spacers.forEach(s => {
+            const parent = s.parentNode;
+            while (s.firstChild) parent?.insertBefore(s.firstChild, s);
+            parent?.removeChild(s);
+        });
+
+        const section = document.querySelector('.projects-section');
+        const track = document.querySelector('.projects-track') as HTMLElement;
+        const panels = gsap.utils.toArray('.project-panel');
+
+        if (!section || !track || panels.length === 0) return;
+
+        // Reset styles for mobile/desktop switch
+        gsap.set(track, { clearProps: "all" });
+        gsap.set(panels, { clearProps: "all" });
+
+        if (window.innerWidth >= 1024) {
+            // DESKTOP: Horizontal Scroll
+            const panelWidth = window.innerWidth;
+            const totalWidth = panelWidth * panels.length;
+            
+            gsap.set(track, { 
+                width: totalWidth, 
+                display: 'flex',
+                flexDirection: 'row'
+            });
+
+            gsap.set(panels, {
+                width: panelWidth,
+                flexShrink: 0
+            });
+
+            const getScrollAmount = () => -(totalWidth - window.innerWidth);
+            
+            gsap.to(track, {
+                x: getScrollAmount,
+                ease: "none",
+                willChange: "transform",
+                scrollTrigger: {
+                    trigger: section,
+                    pin: true,
+                    scrub: 2, // Smoothness increased for perf
+                    snap: panels.length > 1 ? 1 / (panels.length - 1) : 0,
+                    end: () => "+=" + Math.abs(getScrollAmount()), // Exact scroll distance
+                    invalidateOnRefresh: true,
+                    anticipatePin: 1
+                }
+            });
+        }
+    }
+
+    // Robust Initialization
+    // Robust Initialization with Polling
+    function initAndRefresh() {
+        initScroll();
+        // Force re-initialization multiple times to catch layout changes (e.g. scrollbar appearance)
+        // We must re-run initScroll, not just refresh, because we calculate pixel widths based on window.innerWidth
+        [100, 500, 1000, 2000].forEach(delay => {
+            setTimeout(() => {
+                initScroll();
+                ScrollTrigger.refresh();
+            }, delay);
+        });
+    }
+
+    function cleanup() {
+        ScrollTrigger.getAll().forEach(t => t.kill(true));
+        ScrollTrigger.refresh();
+    }
+
+    window.addEventListener('load', initAndRefresh);
+    document.addEventListener('astro:page-load', initAndRefresh);
+    document.addEventListener('astro:before-swap', cleanup);
+    document.addEventListener('astro:after-swap', () => setTimeout(initAndRefresh, 200));
+    
+    // Refresh on resize
+    let resizeTimer: any;
+    window.addEventListener('resize', () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => {
+            ScrollTrigger.refresh();
+            initScroll(); // Re-run logic to switch layouts if needed
+        }, 250);
+    });
+</script>
+
+<style>
+    /* BASE (Mobile First - HORIZONTAL SCROLL) */
+    .projects-section {
+        background-color: var(--color-bg);
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .projects-wrapper {
+        width: 100%;
+        height: 100%;
+    }
+
+    /* Section Header - Fixed Title */
+    .section-header {
+        position: absolute;
+        top: 5rem;
+        left: 0;
+        width: 100%;
+        z-index: 50;
+        text-align: center;
+        pointer-events: none;
+        padding: 0 1rem;
+    }
+
+    .section-title {
+        font-size: clamp(2.5rem, 8vw, 3.5rem); /* Increased for mobile presence */
+        font-weight: 900;
+        color: white;
+        text-shadow: 0 2px 10px rgba(0,0,0,0.5);
+        line-height: 1.1;
+        margin: 0;
+    }
+
+    .projects-track {
+        display: flex;
+        flex-direction: row; /* FORCE ROW FOR MOBILE TOO */
+        width: 100%;
+        height: 100vh; /* Full viewport height */
+        height: 100dvh;
+        overflow-x: auto; /* Enable native horizontal scroll */
+        scroll-snap-type: x mandatory; /* Snap behavior */
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none; /* Hide scrollbar */
+    }
+    .projects-track::-webkit-scrollbar { display: none; }
+
+    .project-panel {
+        width: 100vw; /* Full screen width */
+        min-width: 100vw; /* Ensure it doesn't shrink */
+        height: 100%;
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-right: 1px solid var(--color-border);
+        padding: 10rem 1rem 4rem 1rem;
+        box-sizing: border-box;
+        scroll-snap-align: start; /* Snap point */
+    }
+
+    /* CONTENTS Styling */
+    .big-number {
+        position: absolute;
+        right: 1rem;
+        bottom: 0;
+        font-size: 6rem;
+        font-weight: 900;
+        color: var(--color-text);
+        opacity: 0.08;
+        line-height: 1;
+        pointer-events: none;
+        user-select: none;
+        z-index: 1;
+    }
+
+    .content-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 3rem;
+        width: 100%;
+        max-width: 1200px;
+        position: relative;
+        z-index: 20;
+    }
+
+    /* Image Card */
+    .image-card {
+        position: relative;
+        aspect-ratio: 16/9;
+        border-radius: 1rem;
+        overflow: hidden;
+        border: 1px solid var(--color-border);
+        background: var(--color-surface);
+        box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+    }
+
+    .img-gradient {
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(circle at center, rgba(16, 185, 129, 0.2), #000);
+    }
+    .bg-indigo { background: radial-gradient(circle at center, rgba(79, 70, 229, 0.2), #000); }
+
+    .img-content {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 0.3;
+    }
+
+    .img-text {
+        font-size: 3rem;
+        font-weight: 900;
+        color: rgba(255,255,255,0.1);
+        transform: rotate(-10deg);
+        white-space: nowrap;
+    }
+
+    .view-btn {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%) scale(0.9);
+        padding: 1rem 2rem;
+        background: white;
+        color: black;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        border-radius: 99px;
+        opacity: 0;
+        transition: all 0.3s ease;
+    }
+
+    .image-card:hover .view-btn {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1);
+    }
+
+    /* Text Column */
+    .text-col {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+    }
+
+    .meta {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        color: var(--color-accent);
+        font-family: monospace;
+        margin-bottom: 1rem;
+    }
+    .meta-line { height: 1px; width: 2rem; background: var(--color-accent); }
+    
+    .proj-title {
+        font-size: clamp(1.75rem, 5vw, 2.5rem);
+        font-weight: 900;
+        margin-bottom: 0.5rem;
+        color: var(--color-text);
+        line-height: 1.2;
+    }
+    
+    .proj-subtitle {
+        font-size: 1.25rem;
+        color: var(--color-accent);
+        margin-bottom: 1.5rem;
+    }
+
+    .proj-desc {
+        background: var(--color-surface);
+        padding: 1.5rem;
+        border-radius: 0.5rem;
+        border: 1px solid var(--color-border);
+        color: var(--color-text);
+        opacity: 0.8;
+        margin-bottom: 2rem;
+        line-height: 1.6;
+    }
+
+    .tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .tag {
+        font-size: 0.75rem;
+        font-family: monospace;
+        color: var(--color-accent);
+        background: rgba(16, 185, 129, 0.1);
+        padding: 0.25rem 0.75rem;
+        border-radius: 99px;
+        border: 1px solid rgba(16, 185, 129, 0.2);
+    }
+
+    .links { display: flex; gap: 1rem; }
+    
+    .icon-link {
+        padding: 0.75rem;
+        border: 1px solid var(--color-border);
+        border-radius: 50%;
+        transition: all 0.2s;
+        color: var(--color-text);
+    }
+    
+    .icon-link:hover {
+        background: var(--color-text);
+        color: var(--color-bg);
+    }
+    
+    .icon { width: 1.25rem; height: 1.25rem; }
+
+    /* TABLET */
+    @media (min-width: 768px) {
+        .section-header { top: 6rem; }
+        .section-title { font-size: clamp(2rem, 4vw, 2.5rem); }
+        .project-panel { padding: 12rem 2rem 4rem 2rem; }
+        .big-number { font-size: 12rem; right: 2rem; }
+    }
+
+    /* DESKTOP (GSAP Horizontal) */
+    @media (min-width: 1024px) {
+        .projects-section {
+            height: 100vh;
+            height: 100dvh;
+            width: 100%;
+        }
+
+        .section-header { top: 4rem; }
+        .section-title { font-size: 2.5rem; }
+        
+        .projects-track {
+            height: 100%;
+            display: flex;
+            flex-direction: row; /* Force row */
+            width: max-content; /* Let JS set width */
+            will-change: transform;
+            overflow-x: hidden; /* Hide native scroll for GSAP */
+        }
+
+        .project-panel {
+            width: 100vw;
+            height: 100vh;
+            padding: 0;
+            border-right: 1px solid rgba(255,255,255,0.05);
+            border-bottom: none;
+            /* No scroll snap on desktop, GSAP handles it */
+        }
+
+        .content-grid {
+            grid-template-columns: 1.5fr 1fr;
+            gap: 4rem;
+        }
+
+        .big-number {
+            font-size: 20rem;
+            right: 4rem;
+            opacity: 0.05;
+        }
+
+        .proj-title { font-size: 4rem; }
+    }
+</style>

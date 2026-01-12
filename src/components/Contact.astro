@@ -1,0 +1,298 @@
+---
+import { ui } from "../i18n/ui";
+import type { Lang } from "../store/langStore";
+import { getUiIcon } from "./UiIcons";
+
+interface Props {
+    lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = ui[lang].contact;
+---
+
+<section
+    id="contact"
+    class="py-20 md:py-32 relative overflow-hidden bg-[var(--color-bg)] border-t border-[var(--color-border)]"
+>
+    <!-- Decorative Gradients -->
+    <div
+        class="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-accent/5 rounded-full blur-[120px] pointer-events-none"
+    >
+    </div>
+
+    <div class="max-w-4xl mx-auto px-6 relative z-10">
+        <div class="section-title text-center mb-16">
+            <span
+                class="text-emerald-400 text-sm font-mono tracking-widest uppercase mb-2 block"
+                >{t.label}</span
+            >
+            <h2
+                class="text-4xl md:text-6xl font-black tracking-tight text-[var(--color-text)] mb-6"
+            >
+                {t.title}
+            </h2>
+        </div>
+
+        <div
+            class="bg-[var(--color-surface)] backdrop-blur-xl border border-[var(--color-border)] rounded-2xl p-8 md:p-12 shadow-2xl relative overflow-hidden group hover:border-accent/20 transition-all duration-500"
+        >
+            <!-- Card Glow -->
+            <div
+                class="absolute inset-0 bg-gradient-to-br from-[var(--color-border)] to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none"
+            >
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+                <!-- Contact Info List -->
+                <div class="space-y-8">
+                    <!-- Name -->
+                    <div class="contact-item flex items-center gap-4">
+                        <div
+                            class="w-12 h-12 rounded-full bg-[var(--color-surface)] border border-[var(--color-border)] flex items-center justify-center text-accent shrink-0"
+                        >
+                            <div class="w-5 h-5" set:html={getUiIcon("User")} />
+                        </div>
+                        <div>
+                            <p
+                                class="text-xs text-gray-500 uppercase tracking-widest font-bold mb-1"
+                            >
+                                {t.labels.name}
+                            </p>
+                            <p
+                                class="text-[var(--color-text)] font-medium text-lg"
+                            >
+                                {t.info.name}
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Location -->
+                    <div class="contact-item flex items-center gap-4">
+                        <div
+                            class="w-12 h-12 rounded-full bg-[var(--color-surface)] border border-[var(--color-border)] flex items-center justify-center text-accent shrink-0"
+                        >
+                            <div
+                                class="w-5 h-5"
+                                set:html={getUiIcon("MapPin")}
+                            />
+                        </div>
+                        <div>
+                            <p
+                                class="text-xs text-gray-500 uppercase tracking-widest font-bold mb-1"
+                            >
+                                {t.labels.location}
+                            </p>
+                            <p
+                                class="text-[var(--color-text)] font-medium text-lg"
+                            >
+                                {t.info.location}
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Phone -->
+                    <div class="contact-item flex items-center gap-4">
+                        <div
+                            class="w-12 h-12 rounded-full bg-[var(--color-surface)] border border-[var(--color-border)] flex items-center justify-center text-accent shrink-0"
+                        >
+                            <div
+                                class="w-5 h-5"
+                                set:html={getUiIcon("Phone")}
+                            />
+                        </div>
+                        <div>
+                            <p
+                                class="text-xs text-gray-500 uppercase tracking-widest font-bold mb-1"
+                            >
+                                {t.labels.phone}
+                            </p>
+                            <a
+                                href={`tel:${t.info.phone}`}
+                                class="text-[var(--color-text)] font-medium text-lg hover:text-accent transition-colors"
+                            >
+                                {t.info.phone}
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Email -->
+                    <div class="contact-item flex items-center gap-4">
+                        <div
+                            class="w-12 h-12 rounded-full bg-[var(--color-surface)] border border-[var(--color-border)] flex items-center justify-center text-accent shrink-0"
+                        >
+                            <div class="w-5 h-5" set:html={getUiIcon("Mail")} />
+                        </div>
+                        <div>
+                            <p
+                                class="text-xs text-gray-500 uppercase tracking-widest font-bold mb-1"
+                            >
+                                {t.labels.email}
+                            </p>
+                            <a
+                                href={`mailto:${t.info.email}`}
+                                class="text-[var(--color-text)] font-medium text-lg hover:text-accent transition-colors break-all"
+                            >
+                                {t.info.email}
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CTA Big Button -->
+                <div
+                    class="flex flex-col items-center justify-center text-center space-y-6 md:border-l md:border-[var(--color-border)] md:pl-12 contact-actions"
+                >
+                    <p class="text-gray-400 text-sm leading-relaxed">
+                        {t.description}
+                    </p>
+
+                    <!-- Social Icons Grid -->
+                    <div class="flex gap-4 mb-4">
+                        <a
+                            href="https://github.com/itspipedev"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="p-3 bg-[var(--color-surface)] border border-[var(--color-border)] rounded-full text-[var(--color-text)] hover:text-accent hover:border-accent transition-all hover:scale-110"
+                            aria-label="GitHub"
+                        >
+                            <div
+                                class="w-5 h-5"
+                                set:html={getUiIcon("Github")}
+                            />
+                        </a>
+                        <a
+                            href="https://linkedin.com/"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="p-3 bg-[var(--color-surface)] border border-[var(--color-border)] rounded-full text-[var(--color-text)] hover:text-accent hover:border-accent transition-all hover:scale-110"
+                            aria-label="LinkedIn"
+                        >
+                            <div
+                                class="w-5 h-5"
+                                set:html={getUiIcon("Linkedin")}
+                            />
+                        </a>
+                        <a
+                            href={`https://wa.me/${t.info.phone.replace(/[^0-9]/g, "")}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="p-3 bg-[var(--color-surface)] border border-[var(--color-border)] rounded-full text-[var(--color-text)] hover:text-accent hover:border-accent transition-all hover:scale-110"
+                            aria-label="WhatsApp"
+                        >
+                            <div
+                                class="w-5 h-5"
+                                set:html={getUiIcon("MessageCircle")}
+                            />
+                        </a>
+                        <a
+                            href={`mailto:${t.info.email}`}
+                            class="p-3 bg-[var(--color-surface)] border border-[var(--color-border)] rounded-full text-[var(--color-text)] hover:text-accent hover:border-accent transition-all hover:scale-110"
+                            aria-label="Gmail"
+                        >
+                            <div class="w-5 h-5" set:html={getUiIcon("Mail")} />
+                        </a>
+                    </div>
+
+                    <a
+                        id="contact-cta"
+                        href={`mailto:${t.info.email}`}
+                        class="group relative inline-flex items-center gap-3 px-8 py-4 bg-accent text-black font-bold uppercase tracking-widest text-sm rounded-full hover:bg-white hover:text-emerald-600 hover:scale-105 active:scale-95 transition-all duration-300 shadow-[0_0_20px_rgba(16,185,129,0.3)] hover:shadow-[0_0_30px_rgba(255,255,255,0.4)]"
+                    >
+                        <span class="relative z-10">{t.cta}</span>
+                        <div
+                            class="w-4 h-4 relative z-10 group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform"
+                            set:html={getUiIcon("Send")}
+                        />
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script>
+    import { gsap } from "gsap";
+    import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+    import { checkHotReload, isElementVisible } from "../utils/dom";
+
+    document.addEventListener("astro:page-load", () => {
+        gsap.registerPlugin(ScrollTrigger);
+
+        // Check for Hot Reload (robust check)
+        const isHotReload = checkHotReload();
+
+        const contactTitle = "#contact .section-title";
+        const contactItems = ".contact-item";
+        const contactActions = ".contact-actions";
+
+        // Title
+        if (!isHotReload && !isElementVisible(contactTitle)) {
+            gsap.set(contactTitle, { opacity: 0, y: 30 });
+            gsap.to(contactTitle, {
+                scrollTrigger: {
+                    trigger: "#contact",
+                    start: "top 90%",
+                },
+                opacity: 1,
+                y: 0,
+                duration: 1,
+                ease: "power3.out",
+            });
+        } else {
+            gsap.set(contactTitle, { opacity: 1, y: 0 });
+        }
+
+        // Items
+        if (!isHotReload && !isElementVisible(contactItems)) {
+            gsap.set(contactItems, { opacity: 0, y: 20 });
+            gsap.to(contactItems, {
+                scrollTrigger: {
+                    trigger: "#contact",
+                    start: "top 90%",
+                },
+                opacity: 1,
+                y: 0,
+                stagger: 0.1,
+                duration: 0.8,
+                ease: "power2.out",
+            });
+        } else {
+            gsap.set(contactItems, { opacity: 1, y: 0 });
+        }
+
+        // Actions
+        if (!isHotReload && !isElementVisible(contactActions)) {
+            gsap.set(contactActions, { opacity: 0, x: 50 });
+            gsap.to(contactActions, {
+                scrollTrigger: {
+                    trigger: "#contact",
+                    start: "top 90%",
+                },
+                opacity: 1,
+                x: 0,
+                duration: 1,
+                ease: "power3.out",
+                delay: 0.2,
+            });
+        } else {
+            gsap.set(contactActions, { opacity: 1, x: 0 });
+        }
+
+        // ULTIMATE FAILSAFE: Force visibility after 2 seconds
+        setTimeout(() => {
+            gsap.to([contactTitle, contactItems, contactActions], {
+                opacity: 1,
+                y: 0,
+                x: 0,
+                duration: 0.5,
+                onComplete: () => {
+                    gsap.set([contactTitle, contactItems, contactActions], {
+                        clearProps: "opacity,transform",
+                    });
+                },
+            });
+        }, 2000);
+    });
+</script>

@@ -1,0 +1,130 @@
+---
+import "../styles/global.css";
+
+import Header from "../components/Header.astro";
+
+import type { Lang } from "../store/langStore";
+import ScrollProgress from "../components/ScrollProgress.astro";
+
+import { ClientRouter } from "astro:transitions";
+
+interface Props {
+    title: string;
+    description?: string;
+    lang?: Lang;
+}
+
+const {
+    title,
+    description = "Software Developer Portfolio",
+    lang = "en",
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang={lang} class="dark">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="description" content={description} />
+        <meta name="viewport" content="width=device-width" />
+        <meta
+            http-equiv="Content-Security-Policy"
+            content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob: https:; img-src 'self' data: blob: https:; font-src 'self' data: https:;"
+        />
+
+        <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+        <meta name="generator" content={Astro.generator} />
+        <title>{title}</title>
+        <ClientRouter />
+
+        <!-- Critical Theme Script: Prevents FOUC (Flash of Unstyled/Wrong Theme Content) -->
+        <script is:inline>
+            // Immediately checks local storage to apply the correct theme before the page renders
+            const theme = (() => {
+                if (
+                    typeof localStorage !== "undefined" &&
+                    localStorage.getItem("theme")
+                ) {
+                    return localStorage.getItem("theme");
+                }
+                if (
+                    window.matchMedia("(prefers-color-scheme: light)").matches
+                ) {
+                    return "light";
+                }
+                return "dark";
+            })();
+
+            if (theme === "light") {
+                document.documentElement.setAttribute("data-theme", "light");
+            } else {
+                document.documentElement.removeAttribute("data-theme");
+            }
+            window.localStorage.setItem("theme", theme);
+
+            document.addEventListener("astro:page-load", () => {
+                const savedScroll =
+                    sessionStorage.getItem("lang_switch_scroll");
+                if (savedScroll) {
+                    window.scrollTo(0, parseInt(savedScroll));
+                    sessionStorage.removeItem("lang_switch_scroll");
+                    // Signal to components that we are in a "hot reload" state
+                    window["hasRestoredScroll"] = true;
+                }
+            });
+        </script>
+
+        <!-- GSAP Registration & Setup -->
+        <script>
+            import { gsap } from "gsap";
+            import { ScrollTrigger } from "gsap/ScrollTrigger";
+            gsap.registerPlugin(ScrollTrigger);
+
+            document.addEventListener("astro:page-load", () => {
+                // Force ScrollTrigger refresh after layout settles
+                setTimeout(() => {
+                    ScrollTrigger.refresh();
+                }, 100);
+
+                // --- UI ENTRANCE ANIMATIONS (Super Ok Mode) ---
+                const uiElements = [
+                    "#theme-toggle", // Left
+                    "#desktop-nav", // Center
+                    "#mobile-menu-btn", // Center (Mobile)
+                    "#lang-toggle", // Right
+                ];
+
+                // Only animate if they exist and aren't already visible (prevent double jump)
+                // Actually, just set them invisible first if we want to guarantee animation
+                // But avoid FOUC.
+                // Best approach for "Super Ok":
+                gsap.fromTo(
+                    uiElements,
+                    { opacity: 0 },
+                    {
+                        opacity: 1,
+                        duration: 0.8,
+                        stagger: 0.1,
+                        ease: "power2.out", // Natural and smooth
+                        clearProps: "opacity", // Only clear opacity, preserve positioning
+                    },
+                );
+            });
+        </script>
+    </head>
+    <body
+        class="bg-[var(--color-bg)] text-[var(--color-text)] relative antialiased selection:bg-accent/30 selection:text-white transition-colors duration-300"
+    >
+        <div
+            class="noise-bg fixed inset-0 z-50 pointer-events-none opacity-[0.03]"
+        >
+        </div>
+
+        <ScrollProgress />
+
+        <Header lang={lang} />
+
+        <slot />
+    </body>
+</html>
+```

@@ -1,0 +1,66 @@
+---
+interface Props {
+    class?: string;
+    id?: string;
+}
+
+const { class: className, id = "theme-toggle" } = Astro.props;
+---
+
+<button
+    id={id}
+    class:list={[
+        "theme-toggle-btn relative p-2 rounded-full bg-white/5 backdrop-blur-md border border-white/10 hover:bg-white/10 transition-colors text-white",
+        className,
+    ]}
+    aria-label="Toggle Theme"
+>
+    <span class="theme-icon w-5 h-5 block">
+        <!-- Icon will be set by script -->
+    </span>
+</button>
+
+<script>
+    import { theme } from "../store/themeStore";
+
+    document.addEventListener("astro:page-load", () => {
+        const buttons = document.querySelectorAll(".theme-toggle-btn");
+
+        if (buttons.length > 0) {
+            // Function to update icon
+            const updateIcons = (currentTheme: string) => {
+                const isDark = currentTheme === "dark";
+                const svgContent = isDark
+                    ? `<svg fill="none" stroke="currentColor" viewBox="0 0 24 24" class="w-5 h-5"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>`
+                    : `<svg fill="none" stroke="currentColor" viewBox="0 0 24 24" class="w-5 h-5 text-gray-800"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>`;
+
+                buttons.forEach((btn) => {
+                    const icon = btn.querySelector(".theme-icon");
+                    if (icon) icon.innerHTML = svgContent;
+                });
+            };
+
+            // Initial icon
+            updateIcons(theme.get());
+
+            // Subscribe to theme changes
+            const unsubscribe = theme.subscribe(updateIcons);
+
+            // Toggle on click
+            buttons.forEach((btn) => {
+                btn.addEventListener("click", () => {
+                    theme.set(theme.get() === "dark" ? "light" : "dark");
+                });
+            });
+
+            // Cleanup
+            document.addEventListener(
+                "astro:before-swap",
+                () => {
+                    unsubscribe();
+                },
+                { once: true },
+            );
+        }
+    });
+</script>

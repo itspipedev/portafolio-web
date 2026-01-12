@@ -1,0 +1,100 @@
+---
+import { ui } from "../i18n/ui";
+import type { Lang } from "../store/langStore";
+
+interface Props {
+    lang: Lang;
+}
+
+const { lang } = Astro.props;
+---
+
+<div
+    id="eye-loader"
+    class="fixed inset-0 z-[100] pointer-events-none flex flex-col"
+>
+    <!-- Eyelids -->
+    <div id="eyelid-top" class="w-full bg-black h-[50vh] relative z-20"></div>
+    <div id="eyelid-bottom" class="w-full bg-black h-[50vh] relative z-20">
+    </div>
+
+    <!-- The "Eye" / Image (Seen through the eyelids) -->
+    <div
+        id="eye-image"
+        class="absolute inset-0 z-10 flex items-center justify-center bg-black overflow-hidden opacity-0"
+    >
+        <div class="relative w-full h-full max-w-lg md:max-w-2xl aspect-square">
+            <img
+                src="/assets/images/profile.png"
+                alt="Eye Focus"
+                class="w-full h-full object-cover object-top filter grayscale contrast-125 scale-150"
+            />
+            <!-- Pupil/Iris Glow Effect -->
+            <div
+                class="absolute inset-0 bg-radial-gradient from-emerald-500/20 to-transparent opacity-50 mix-blend-overlay"
+            >
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    import { gsap } from "gsap";
+
+    document.addEventListener("astro:page-load", () => {
+        const tl = gsap.timeline({
+            onComplete: () => {
+                const loader = document.getElementById("eye-loader");
+                if (loader) loader.style.display = "none";
+            },
+        });
+
+        // 1. Initial State
+        gsap.set("#eye-loader", { display: "flex" });
+        gsap.set("#eyelid-top", { height: "50vh" });
+        gsap.set("#eyelid-bottom", { height: "50vh" });
+        gsap.set("#eye-image", { opacity: 1 });
+
+        // 2. The "Blink" / Opening
+        tl
+            // Slight open (Peek)
+            .to(["#eyelid-top", "#eyelid-bottom"], {
+                height: "42vh",
+                duration: 0.4,
+                ease: "power2.out",
+                delay: 0.1,
+            })
+            // Close briefly (Blink)
+            .to(["#eyelid-top", "#eyelid-bottom"], {
+                height: "50vh",
+                duration: 0.1,
+                ease: "power2.in",
+            })
+            // Wide Open (Explosion)
+            .to(["#eyelid-top", "#eyelid-bottom"], {
+                height: "0vh",
+                duration: 0.8,
+                ease: "expo.inOut",
+            })
+            // Zoom/Fade Eye Image simultaneously
+            .to(
+                "#eye-image img",
+                {
+                    scale: 1,
+                    filter: "grayscale(0%) contrast(100%)",
+                    duration: 1,
+                    ease: "power2.out",
+                },
+                "<",
+            )
+            .to(
+                "#eye-image",
+                {
+                    opacity: 0,
+                    duration: 0.5,
+                    delay: 0.2,
+                },
+                "<0.4",
+            );
+    });
+</script>

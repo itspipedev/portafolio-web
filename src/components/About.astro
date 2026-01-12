@@ -1,0 +1,271 @@
+---
+import { ui } from "../i18n/ui";
+import type { Lang } from "../store/langStore";
+import { getIcon } from "./TechIcons";
+
+interface Props {
+    lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = ui[lang].about;
+
+const skills = [
+    { name: "React" },
+    { name: "Angular" },
+    { name: "Astro" },
+    { name: "NestJS" },
+    { name: "PostgreSQL" },
+    { name: "IoT" },
+    { name: "AI" },
+];
+---
+
+<section
+    id="about"
+    class="py-20 md:py-32 relative overflow-hidden bg-[var(--color-bg)] border-t border-b border-[var(--color-border)] scroll-mt-32 min-h-[100vh]"
+>
+    <!-- ... existing content ... -->
+    <div class="max-w-7xl mx-auto px-6 relative z-10">
+        <div
+            class="grid grid-cols-1 lg:grid-cols-2 gap-16 lg:gap-24 items-center"
+        >
+            <!-- Text Content -->
+            <div class="about-content">
+                <div class="section-title">
+                    <span
+                        class="text-emerald-400 text-sm font-mono tracking-widest uppercase mb-2 block"
+                        >{t.label}</span
+                    >
+                    <h2
+                        class="text-4xl md:text-5xl font-black mb-8 text-[var(--color-text)]"
+                    >
+                        {t.title}
+                    </h2>
+                </div>
+
+                <div
+                    class="space-y-6 text-gray-400 text-lg leading-relaxed font-light"
+                >
+                    {
+                        t.summary.map((paragraph) => (
+                            <p class="fade-in-up">{paragraph}</p>
+                        ))
+                    }
+                </div>
+
+                <!-- Tech Badges -->
+                <div class="mt-12 flex flex-wrap gap-4 fade-in-up">
+                    {
+                        skills.map((skill) => (
+                            <div class="group flex items-center gap-2 px-4 py-2 bg-[var(--color-surface)] border border-[var(--color-border)] rounded-sm hover:border-accent/50 transition-colors cursor-default backdrop-blur-sm">
+                                <div
+                                    class="w-5 h-5 group-hover:scale-110 transition-transform duration-300"
+                                    set:html={getIcon(skill.name)}
+                                />
+                                <span class="text-sm font-medium text-gray-400 group-hover:text-[var(--color-text)]">
+                                    {skill.name}
+                                </span>
+                            </div>
+                        ))
+                    }
+                </div>
+            </div>
+
+            <!-- Visual / Code Block (Keeping unchanged) -->
+            <div class="about-visual relative hidden lg:block">
+                <div
+                    class="relative z-10 bg-[var(--color-surface)] border border-[var(--color-border)] rounded-lg p-8 shadow-2xl overflow-hidden group hover:border-[var(--color-border)] transition-colors duration-500"
+                >
+                    <div
+                        class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-emerald-500 to-transparent"
+                    >
+                    </div>
+                    <div
+                        class="font-mono text-sm md:text-base text-gray-500 space-y-2 code-lines"
+                    >
+                        {
+                            t.visualCode.map((line, i) => (
+                                <div class="flex code-line" data-line={i}>
+                                    <span class="w-8 text-[var(--color-text)] opacity-20 select-none text-right mr-4">
+                                        {i + 1}
+                                    </span>
+                                    <span class="group-hover:text-emerald-400/80 transition-colors duration-300 line-content">
+                                        {line}
+                                    </span>
+                                </div>
+                            ))
+                        }
+                    </div>
+                    <!-- Glow effect -->
+                    <div
+                        class="absolute -bottom-20 -right-20 w-64 h-64 bg-emerald-500/10 rounded-full blur-[80px] group-hover:bg-emerald-500/20 transition-all duration-700"
+                    >
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Bottom Connector Line -->
+    <div
+        class="absolute bottom-0 left-1/2 transform -translate-x-1/2 w-[1px] h-24 bg-gradient-to-b from-transparent via-[var(--color-text)] to-transparent opacity-30"
+    >
+    </div>
+</section>
+
+<style>
+    .stroke-text {
+        -webkit-text-stroke: 1px var(--color-accent);
+    }
+</style>
+
+<script>
+    import { gsap } from "gsap";
+    import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+    import { checkHotReload, isElementVisible } from "../utils/dom";
+
+    document.addEventListener("astro:page-load", () => {
+        gsap.registerPlugin(ScrollTrigger);
+
+        const isHotReload = checkHotReload();
+
+        const aboutTitle = "#about .section-title";
+        const aboutVisual = ".about-visual";
+
+        // --- ANIMATIONS ---
+        const animateIfVisible = (selector: string, fromVars: any) => {
+            // Use .from() so elements start visible in CSS, then GSAP handles the 'hidden' start state
+            // This safeguards against JS failing to run the 'to' part
+            gsap.from(selector, {
+                scrollTrigger: {
+                    trigger: "#about",
+                    start: "top 85%",
+                },
+                ...fromVars,
+                duration: 1,
+                ease: "power3.out",
+                clearProps: "all", // Warning: this might clear styles too early if not careful, but usually safe for opacity
+            });
+        };
+
+        // Simplify: Just animate from hidden/offset
+        animateIfVisible(aboutTitle, { opacity: 0, y: 50 });
+        animateIfVisible(aboutVisual, { opacity: 0, x: 50 });
+
+        const fadeElements = ".fade-in-up";
+        gsap.from(fadeElements, {
+            scrollTrigger: {
+                trigger: "#about",
+                start: "top 85%",
+            },
+            opacity: 0,
+            y: 30,
+            duration: 0.8,
+            stagger: 0.1,
+            ease: "power2.out",
+            clearProps: "all",
+        });
+
+        // --- TYPEWRITER LOGIC ---
+        const codeLines = document.querySelectorAll(".code-line");
+        const codeContainer = document.querySelector(".code-lines");
+
+        if (codeLines.length > 0 && codeContainer) {
+            const cursor = document.createElement("span");
+            cursor.className =
+                "inline-block w-2.5 h-4 ml-1 bg-emerald-400 opacity-100 align-middle blink-cursor";
+
+            // Store original text and clear immediately
+            const linesData: { element: Element; text: string }[] = [];
+            codeLines.forEach((line) => {
+                const content = line.querySelector(".line-content");
+                if (content) {
+                    const text = content.textContent || "";
+                    linesData.push({ element: content, text });
+                    content.textContent = "";
+                }
+            });
+
+            let hasTyped = false;
+            let isTyping = false;
+
+            const forceFill = () => {
+                if (hasTyped) return;
+                hasTyped = true;
+                linesData.forEach((line) => {
+                    line.element.textContent = line.text;
+                });
+                if (cursor.parentNode) cursor.parentNode.removeChild(cursor);
+            };
+
+            const typeLines = async () => {
+                if (linesData.length > 0)
+                    linesData[0].element.appendChild(cursor);
+
+                for (const line of linesData) {
+                    if (!document.body.contains(line.element)) return; // Safety check
+                    const originalText = line.text;
+                    const element = line.element;
+                    element.appendChild(cursor);
+
+                    for (let i = 0; i < originalText.length; i++) {
+                        cursor.before(originalText[i]);
+                        await new Promise((r) =>
+                            setTimeout(r, Math.random() * 20 + 20),
+                        );
+                    }
+                    await new Promise((r) => setTimeout(r, 50));
+                }
+
+                hasTyped = true;
+                if (cursor.parentNode) cursor.parentNode.removeChild(cursor);
+            };
+
+            const startTyping = () => {
+                if (hasTyped || isTyping) return;
+                isTyping = true;
+                typeLines().catch(() => forceFill());
+            };
+
+            // Hybrid Logic: Check immediate visibility for instant feedback, use ScrollTrigger as fallback.
+            if (isElementVisible(".about-visual")) {
+                startTyping();
+            } else {
+                ScrollTrigger.create({
+                    trigger: ".about-visual",
+                    start: "top 85%",
+                    onEnter: startTyping,
+                    once: true,
+                });
+            }
+
+            // FAILSAFE: Only force if it hasn't started and hasn't finished.
+            setTimeout(() => {
+                if (!hasTyped && !isTyping) {
+                    console.warn("About Typewriter Failsafe Force-Triggered");
+                    forceFill();
+                    gsap.to([aboutTitle, aboutVisual, fadeElements], {
+                        opacity: 1,
+                        y: 0,
+                        x: 0,
+                        duration: 0.2,
+                        overwrite: true,
+                    });
+                }
+            }, 2000);
+        }
+    });
+</script>
+
+<style>
+    @keyframes blink {
+        0%,
+        100% {
+            opacity: 1;
+        }
+        50% {
+            opacity: 0;
+        }
+    }
+</style>

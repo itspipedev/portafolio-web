@@ -1,0 +1,27 @@
+{
+  "name": "portafolio-web",
+  "type": "module",
+  "version": "0.0.1",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "astro": "astro"
+  },
+  "dependencies": {
+    "@astrojs/check": "^0.9.6",
+    "@fontsource/outfit": "^5.2.8",
+    "@tailwindcss/vite": "^4.1.18",
+    "astro": "^5.16.6",
+    "clsx": "^2.1.1",
+    "gsap": "^3.14.2",
+    "nanostores": "^1.1.0",
+    "tailwind-merge": "^3.4.0",
+    "tailwindcss": "^4.1.18",
+    "three": "^0.182.0",
+    "typescript": "^5.9.3"
+  },
+  "devDependencies": {
+    "@types/three": "^0.182.0"
+  }
+}

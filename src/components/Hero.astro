@@ -1,0 +1,486 @@
+---
+import { ui } from "../i18n/ui";
+import type { Lang } from "../store/langStore";
+
+interface Props {
+    lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = ui[lang].hero;
+---
+
+<section
+    id="hero"
+    class="relative w-full h-screen min-h-[100vh] min-h-[100dvh] flex items-center justify-center overflow-hidden"
+>
+    <!-- Background Elements -->
+    <div class="absolute inset-0 z-0">
+        <!-- Parallax Background Object -->
+        <div
+            class="hero-parallax absolute top-0 left-0 w-full h-full bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-emerald-900/20 via-black to-black opacity-50"
+            data-speed="0.5"
+        >
+        </div>
+        <div
+            class="hero-drift absolute top-1/4 left-1/4 w-96 h-96 bg-emerald-500/10 rounded-full blur-[100px]"
+        >
+        </div>
+        <div
+            class="hero-drift absolute bottom-0 right-0 w-[800px] h-[600px] bg-accent/5 rounded-full blur-[120px]"
+        >
+        </div>
+    </div>
+
+    <!-- Content -->
+    <div
+        class="relative z-10 max-w-7xl mx-auto px-4 md:px-6 w-full grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12 items-center"
+    >
+        <!-- Text Side -->
+        <div class="text-left order-2 md:order-1">
+            <!-- Badge (Midudev Style) -->
+            <div class="hero-fade inline-block mb-6">
+                <a
+                    href="https://linkedin.com"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-900/20 border border-emerald-500/20 text-emerald-400 text-xs md:text-sm font-medium hover:scale-105 transition-transform backdrop-blur-md"
+                >
+                    <span class="relative flex h-2 w-2">
+                        <span
+                            class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"
+                        ></span>
+                        <span
+                            class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"
+                        ></span>
+                    </span>
+                    {t.badge}
+                </a>
+            </div>
+
+            <!-- Headline with Typewriter Effect -->
+            <h1
+                class="text-[clamp(2.5rem,8vw,6.5rem)] leading-[1.1] font-black tracking-tight mb-6 md:mb-8 w-full min-h-[1.4em] hero-title"
+                data-prefix={t.typewriterPrefix}
+                data-name={t.typewriterName}
+            >
+                <span class="typewriter-prefix text-[var(--color-text)]"
+                    >{t.typewriterPrefix}</span
+                >
+                <br class="typewriter-break hidden" />
+                <span
+                    class="typewriter-text bg-gradient-to-r from-emerald-400 via-emerald-300 to-emerald-500 bg-clip-text text-transparent animate-gradient whitespace-nowrap"
+                    >{t.typewriterName}</span
+                >
+                <span class="typewriter-cursor text-[var(--color-text)]">|</span
+                >
+            </h1>
+
+            <!-- Subtitle -->
+            <p
+                class="hero-fade max-w-xl text-lg md:text-xl text-[var(--color-text)] opacity-80 mb-10 font-light leading-relaxed"
+            >
+                {t.subtitle}
+            </p>
+
+            <!-- CTA -->
+            <div class="hero-fade flex flex-wrap gap-4">
+                <a
+                    href="#projects"
+                    class="group relative px-8 py-4 bg-emerald-500 text-black font-bold text-sm md:text-base tracking-wide uppercase rounded-sm overflow-hidden transition-all hover:bg-emerald-400 hover:shadow-[0_0_20px_rgba(16,185,129,0.4)]"
+                >
+                    <span class="relative z-10">{t.ctaProject}</span>
+                </a>
+                <a
+                    href="/cv.pdf"
+                    download
+                    class="group px-8 py-4 border border-[var(--color-border)] hover:border-[var(--color-text)] text-[var(--color-text)] text-sm md:text-base tracking-wide uppercase rounded-sm transition-all hover:bg-[var(--color-surface)]"
+                >
+                    {t.ctaCv}
+                </a>
+            </div>
+        </div>
+
+        <!-- Image Side -->
+        <div
+            class="flex flex-col items-center justify-center order-1 md:order-2 mt-8 md:mt-0"
+        >
+            <!-- IMAGE SIDE — CARPI REAL (Enhanced Pop-out) -->
+            <!-- IMAGE SIDE — CARPI REAL (Enhanced Pop-out) -->
+            <div
+                class="relative w-[300px] h-[380px] md:w-[380px] md:h-[460px] group cursor-pointer hero-img-container will-change-transform"
+            >
+                <!-- 1. The Green Card (Background - Smaller & Bottom Aligned) -->
+                <div
+                    class="absolute bottom-0 left-4 right-4 h-[85%] bg-emerald-500 rounded-[2.5rem] shadow-[0_20px_50px_rgba(16,185,129,0.3)] hero-bg-box"
+                >
+                </div>
+
+                <!-- 2. The Person (Popping out - Massively Larger) -->
+                <div
+                    class="absolute bottom-0 left-0 right-0 h-full z-10 flex items-end justify-center hero-img-mask"
+                >
+                    <img
+                        src="/assets/images/profile.png"
+                        alt="itspipedev"
+                        width="400"
+                        height="400"
+                        class="hero-img-inner h-[135%] w-auto object-contain object-bottom drop-shadow-[0_10px_20px_rgba(0,0,0,0.5)] transition-transform duration-500 hover:scale-105 rounded-b-[2.5rem]"
+                    />
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scroll Indicator -->
+    <div
+        class="absolute bottom-10 left-1/2 transform -translate-x-1/2 hero-fade opacity-0"
+    >
+        <div
+            class="w-[1px] h-24 bg-gradient-to-b from-transparent via-[var(--color-text)] to-transparent opacity-30"
+        >
+        </div>
+    </div>
+</section>
+
+<script>
+    import { gsap } from "gsap";
+    import { ScrollTrigger } from "gsap/ScrollTrigger";
+    import { checkHotReload } from "../utils/dom";
+
+    document.addEventListener("astro:page-load", () => {
+        gsap.registerPlugin(ScrollTrigger);
+
+        const prefixEl = document.querySelector(".typewriter-prefix");
+        const textEl = document.querySelector(".typewriter-text");
+        const cursor = document.querySelector(
+            ".typewriter-cursor",
+        ) as HTMLElement;
+
+        if (!prefixEl || !textEl || !cursor) return;
+
+        // Wait function
+        function wait(seconds: number): Promise<void> {
+            return new Promise((resolve) =>
+                setTimeout(resolve, seconds * 1000),
+            );
+        }
+
+        // Type text helper with human-like variability
+        async function typeText(
+            element: Element,
+            text: string,
+            minSpeed = 0.03,
+            maxSpeed = 0.08,
+        ) {
+            let current = "";
+            for (let i = 0; i < text.length; i++) {
+                current += text[i];
+                element.textContent = current;
+                // Randomize delay for human effect
+                const delay = Math.random() * (maxSpeed - minSpeed) + minSpeed;
+                await wait(delay);
+            }
+        }
+
+        // Main animation sequence - Faster & Natural
+        async function runTypewriterSequence() {
+            if (!prefixEl || !textEl) return;
+
+            // Clear text for animation start ONLY if we are running the sequence
+            prefixEl.textContent = "";
+            textEl.textContent = "";
+
+            const h1 = document.querySelector(".hero-title") as HTMLElement;
+            const prefixText = h1?.dataset.prefix || "Hey, I'm ";
+            const nameText = h1?.dataset.name || "itspipedev";
+
+            const lineBreak = document.querySelector(".typewriter-break");
+
+            // 1. Type Prefix - Fast and fluid
+            gsap.to(cursor, { opacity: 1, duration: 0.1 }); // Blink on instantly
+
+            await typeText(prefixEl, prefixText, 0.01, 0.04);
+
+            if (lineBreak) lineBreak.classList.remove("hidden");
+            await wait(0.1); // Short breath
+
+            // 2. Type Name - slightly more emphasis but fast
+            await typeText(textEl, nameText, 0.03, 0.07);
+
+            // Fade cursor immediately and remove it from layout
+            gsap.to(cursor, {
+                opacity: 0,
+                duration: 0.3,
+                ease: "power2.out",
+                onComplete: () => {
+                    cursor.style.animation = "none"; // STOP BLINKING
+                    cursor.style.opacity = "0";
+                    cursor.style.display = "none"; // REMOVED to prevent layout shift
+                },
+            });
+
+            // Add playful letter animation
+            await wait(0.2); // Quick pause before fun starts
+            addLetterAnimation();
+        }
+
+        // Playful letter animation on hover
+        function addLetterAnimation() {
+            const title = document.querySelector(".hero-title");
+            if (!title) return;
+
+            // Wrap each letter in a span while preserving classes
+            const wrapLetters = (
+                element: Element,
+                isGradient: boolean = false,
+            ) => {
+                const text = element.textContent || "";
+                const originalClasses = element.className;
+                element.innerHTML = "";
+
+                text.split("").forEach((char) => {
+                    const span = document.createElement("span");
+                    span.textContent = char;
+
+                    // Different hover effects for gradient vs normal text
+                    if (isGradient) {
+                        span.className =
+                            "inline-block transition-all duration-300 ease-out hover:scale-150 hover:-translate-y-1 hover:rotate-12 cursor-default bg-gradient-to-r from-emerald-400 via-emerald-300 to-emerald-500 bg-clip-text text-transparent";
+                    } else {
+                        span.className =
+                            "inline-block transition-all duration-300 ease-out hover:scale-150 hover:-translate-y-1 hover:rotate-12 hover:text-emerald-400 cursor-default";
+                    }
+
+                    if (char === " ") {
+                        span.className = "inline-block w-[0.2em]";
+                    }
+                    element.appendChild(span);
+                });
+
+                // Restore original classes to parent
+                element.className = originalClasses;
+            };
+
+            const prefix = title.querySelector(".typewriter-prefix");
+            const text = title.querySelector(".typewriter-text");
+
+            if (prefix?.textContent) wrapLetters(prefix, false);
+            if (text?.textContent) wrapLetters(text, true);
+        }
+
+        // Check for Hot Reload (Language Switch) - Robust
+        const isHotReload = checkHotReload();
+
+        if (isHotReload) {
+            // instant set
+            gsap.set(".hero-bg-box", { opacity: 1, scale: 1 });
+            gsap.set(".hero-img-mask", { opacity: 1, scale: 1 });
+            gsap.set(".hero-fade", { y: 0, opacity: 1 });
+
+            // Typewriter immediate
+            const h1 = document.querySelector(".hero-title") as HTMLElement;
+            if (prefixEl)
+                prefixEl.textContent = h1?.dataset.prefix || "Hey, I'm ";
+            if (textEl) textEl.textContent = h1?.dataset.name || "itspipedev";
+            if (cursor) cursor.style.display = "none";
+            addLetterAnimation();
+        } else {
+            // Initial setup
+            gsap.set(".hero-bg-box", {
+                opacity: 0,
+                scale: 0.9,
+            });
+
+            gsap.set(".hero-img-mask", {
+                opacity: 0,
+                scale: 0.95,
+            });
+
+            gsap.set(".hero-fade", { y: 20, opacity: 0 });
+
+            // Timeline
+            const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
+
+            // Green box appears first
+            tl.to(".hero-bg-box", {
+                duration: 0.8,
+                opacity: 1,
+                scale: 1,
+                ease: "back.out(1.5)",
+            })
+                // Then image appears on top
+                .to(
+                    ".hero-img-mask",
+                    {
+                        duration: 1.2,
+                        opacity: 1,
+                        scale: 1,
+                        ease: "elastic.out(1, 0.6)",
+                    },
+                    "-=0.4",
+                )
+                .to(
+                    ".hero-fade",
+                    {
+                        y: 0,
+                        opacity: 1,
+                        stagger: 0.1,
+                        duration: 0.8,
+                    },
+                    "-=1.0",
+                );
+
+            // Start typewriter much sooner (overlapping with entrance)
+            tl.call(
+                () => {
+                    runTypewriterSequence();
+                },
+                undefined,
+                "-=1.0", // Start 1 second BEFORE the previous animations expire (very punchy)
+            );
+        }
+
+        // Scroll effects
+        const container = document.querySelector(".hero-img-container");
+        if (container) {
+            gsap.to(container, {
+                scrollTrigger: {
+                    trigger: "#hero",
+                    start: "top top",
+                    end: "bottom top",
+                    scrub: 1,
+                },
+                scale: 1.2,
+                y: 100,
+                ease: "none",
+                willChange: "transform",
+            });
+        }
+
+        gsap.to(".hero-img-inner", {
+            scrollTrigger: {
+                trigger: "#hero",
+                start: "top top",
+                end: "bottom top",
+                scrub: 1,
+            },
+            y: 40,
+            scale: 1.1,
+            ease: "none",
+        });
+
+        // --- NEW ANIMATIONS: LEVITATION & TILT ---
+
+        // 1. Levitation (Idle Float)
+        function startLevitation() {
+            // Animate the internal elements to avoid conflict with container ScrollTrigger
+            gsap.to([".hero-img-mask", ".hero-bg-box"], {
+                y: "-=15",
+                duration: 2.5,
+                yoyo: true,
+                repeat: -1,
+                ease: "sine.inOut",
+                stagger: {
+                    each: 0.2, // Slight delay between box and person for depth
+                    from: "end",
+                },
+            });
+        }
+
+        // 2. 3D Tilt (Interactive)
+        const heroSection = document.getElementById("hero");
+        const card = document.querySelector(".hero-img-container");
+
+        if (heroSection && card) {
+            heroSection.addEventListener("mousemove", (e) => {
+                const { clientX, clientY } = e;
+                const { innerWidth, innerHeight } = window;
+
+                // Calculate position relative to center (-1 to 1)
+                const xPos = (clientX / innerWidth - 0.5) * 2;
+                const yPos = (clientY / innerHeight - 0.5) * 2;
+
+                gsap.to(card, {
+                    rotationY: xPos * 10, // Rotate Y based on X position
+                    rotationX: -yPos * 10, // Rotate X based on Y position
+                    duration: 1,
+                    ease: "power2.out",
+                    transformPerspective: 1000, // Essential for 3D effect
+                });
+            });
+
+            // Reset on leave
+            heroSection.addEventListener("mouseleave", () => {
+                gsap.to(card, {
+                    rotationY: 0,
+                    rotationX: 0,
+                    duration: 1,
+                    ease: "power2.out",
+                });
+            });
+        }
+
+        // Integrate Levitation Start
+        if (isHotReload) {
+            startLevitation();
+        } else {
+            // Start floating after entrance (approx 2s in)
+            // We use a delayed call independent of the main timeline to avoid blocking
+            gsap.delayedCall(2, startLevitation);
+        }
+    });
+</script>
+
+<style>
+    /* Ensure the mask applies correctly for the fading edges */
+    /* Ensure the mask applies correctly for the fading edges */
+    /* REMOVED MASK to prevent transparency issue */
+    .hero-img-mask {
+        /* No mask */
+    }
+
+    @keyframes float {
+        0%,
+        100% {
+            transform: translateY(0px) scale(1);
+        }
+        50% {
+            transform: translateY(-10px) scale(1.02);
+        }
+    }
+    .animate-float {
+        animation: float 6s ease-in-out infinite;
+    }
+
+    @keyframes gradient {
+        0%,
+        100% {
+            background-position: 0% 50%;
+        }
+        50% {
+            background-position: 100% 50%;
+        }
+    }
+    .animate-gradient {
+        background-size: 200% 200%;
+        animation: gradient 3s ease infinite;
+    }
+
+    @keyframes blink {
+        0%,
+        49% {
+            opacity: 1;
+        }
+        50%,
+        100% {
+            opacity: 0;
+        }
+    }
+    .typewriter-cursor {
+        animation: blink 1s infinite;
+        font-weight: 200;
+        display: inline-block;
+        opacity: 0;
+    }
+</style>
